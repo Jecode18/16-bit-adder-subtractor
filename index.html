@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>16-Bit Calculator</title>
+<link rel="stylesheet" href="styles GE.css">
+</head>
+
+<body>
+
+<header class="hero">
+
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-grid" aria-hidden="true"></div>
+
+    <div class="hero-panel">
+
+        <div class="wrap hero-inner">
+
+            <p class="eyebrow">
+                <span class="dot" aria-hidden="true"></span>
+                Group E &middot; Final Project
+            </p>
+
+            <h1 id="headerTitle">16-Bit Adder &amp; Subtractor Calculator</h1>
+
+            <p class="lede">
+                Sixteen gate-based one-bit full adders, chained carry to carry,
+                with a single mode switch that turns addition into subtraction.
+                Built in CircuitVerse, verified against twelve recorded test cases,
+                and explained on this page.
+            </p>
+
+            <p class="hero-actions">
+
+                <a class="btn btn-directory"
+                   href="https://circuitverse.org/users/471292/projects/2133824?fbclid=IwY2xjawVnj8pleHRuA2FlbQIxMABwZG9mBWJyaWQRMUZHUXoxTGs4aEozVjFoMVJzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfAPEXG_gqh42QcJzBO33MfJvkm23bjFUCPvqkB_XljbsgpX5hUWLalSwjN1Y_aem_gQASng8ph7DbHTNUg5_6YA"
+                   target="_blank" rel="noopener noreferrer">
+
+                    Open in CircuitVerse
+                    <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+
+                </a>
+
+                <a class="btn btn-ghost" href="#checker">
+                    Check your inputs first
+                </a>
+
+            </p>
+
+            <br>
+
+            <nav class="site-nav" aria-label="Page sections">
+
+                <ul class="wrap nav-list">
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#operate">How to operate</a></li>
+                    <li><a href="#circuit">Circuit design</a></li>
+                    <li><a href="#examples">Worked examples</a></li>
+                    <li><a href="#checker">Input checker</a></li>
+                    <li><a href="#group">Our group</a></li>
+                </ul>
+
+            </nav>
+
+        </div>
+    </div>
+
+</header>
+
+<main id="main">
+
+
+<section id="overview" class="section">
+
+    <div class="wrap">
+
+        <header class="section-head">
+
+            <p class="section-kicker">01 &mdash; Overview</p>
+
+            <h2>What the calculator does</h2>
+
+            <p class="section-sub">
+                One adder chain, one mode switch, two operations. 
+            </p>
+
+        </header>
+
+        <div class="overviewContent">
+
+                <p>
+                    This project is a 16-bit calculator that adds and subtracts, built in CircuitVerse from sixteen 
+                    full adders connected in a row. The numbers go in as two unsigned 16-bit values, A and B, which can each be anything from 0 to 65,535. 
+                    Every bit has its own input, labelled A0 to A15 and B0 to B15, with bit 15 on the far left and bit 0 on the far right. 
+                    Each adder passes its carry to the adder on its left, so the sixteen small adders behave like one large one. 
+                    The answer appears on the outputs S0 to S15, and an extra output called COUT shows the final carry.
+                </p>
+
+                <p>
+                    To choose the operation, set the single mode input M, found at the right side of the circuit. Set M to 0 to add and to 1 to subtract. 
+                    Every bit of B goes through an XOR gate that is controlled by M, and M also feeds the carry-in of the first adder. 
+                    When M is 0, the gates leave B as it is and the starting carry is 0, so the circuit finds A + B. 
+                    When M is 1, the gates flip every bit of B and the starting carry is 1, so the circuit finds A + (NOT B) + 1, which is the same as A − B. 
+                    This lets the same row of adders do both jobs.
+                </p>
+
+                <p>
+                    How you read COUT depends on the mode. When adding, COUT is the carry: COUT = 1 means the true sum is 65,536 or more and no longer fits in 16 bits, 
+                    so COUT and S15 to S0 together give the full 17-bit sum. When subtracting, COUT works as the borrow indicator, and it is the opposite of what you might 
+                    expect: COUT = 1 means no borrow, so the 16-bit result is the correct answer. COUT = 0 means a borrow happened because A is smaller than B, and the result 
+                    has wrapped around. To get the real value, treat the result as an unsigned number and subtract 65,536. 
+                    For example, 3 − 5 gives FFFE, which is 65,534, and 65,534 − 65,536 = −2.
+                </p>
+
+        </div>
+    </div>
+
+</section>
+
+
+<section id="operate" class="section section-alt">
+
+    <div class="wrap">
+
+        <header class="section-head">
+
+            <p class="section-kicker">02 &mdash; Operation</p>
+
+            <h2>How to operate the calculator</h2>
+
+            <p class="section-sub">
+                Follow these steps in order. You do not need a CircuitVerse
+                account &mdash; the project is set to public access.
+            </p>
+
+        </header>
+
+        <ol class="steps">
+
+            <li>
+                <span class="step-num" aria-hidden="true">1</span>
+
+                <div class="step-body">
+                    <h3>Open the circuit</h3>
+
+                    <p>
+                        Select <em>Open in CircuitVerse</em> at the top of this page,
+                        then choose <em>Launch Simulator</em> if the project page
+                        shows that button.
+                    </p>
+                </div>
+            </li>
+
+            <li>
+                <span class="step-num" aria-hidden="true">2</span>
+
+                <div class="step-body">
+                    <h3>Set input A</h3>
+
+                    <p>
+                        Click the sixteen input pins for A and set each bit to 0 or 1,
+                        remembering that the leftmost bit is bit 15.
+                    </p>
+                </div>
+            </li>
+
+            <li>
+                <span class="step-num" aria-hidden="true">3</span>
+
+                <div class="step-body">
+                    <h3>Set input B</h3>
+
+                    <p>
+                        Do the same for the sixteen pins of B.
+                    </p>
+                </div>
+            </li>
+
+            <li>
+                <span class="step-num" aria-hidden="true">4</span>
+
+                <div class="step-body">
+                    <h3>Choose the mode</h3>
+
+                    <p>
+                        Set M&nbsp;=&nbsp;0 for addition or M&nbsp;=&nbsp;1
+                        for subtraction.
+                    </p>
+                </div>
+            </li>
+
+            <li>
+                <span class="step-num" aria-hidden="true">5</span>
+
+                <div class="step-body">
+                    <h3>Read the result</h3>
+
+                    <p>
+                        Read the sixteen result bits from bit 15 down to bit 0.
+                    </p>
+                </div>
+            </li>
+
+            <li>
+                <span class="step-num" aria-hidden="true">6</span>
+
+                <div class="step-body">
+                    <h3>Read the status</h3>
+
+                    <p>
+                        In addition mode, Cout completes the 17-bit sum.
+                        In subtraction mode, Cout&nbsp;=&nbsp;1 means no borrow
+                        and Cout&nbsp;=&nbsp;0 means borrow.
+                    </p>
+                </div>
+            </li>
+
+            <li>
+                <span class="step-num" aria-hidden="true">7</span>
+
+                <div class="step-body">
+                    <h3>Check your entries here first</h3>
+
+                    <p>
+                        Use the <a href="#checker">input checker</a> on this page
+                        to confirm that both values are exactly sixteen binary
+                        digits before you type them into the simulator.
+                    </p>
+                </div>
+            </li>
+
+        </ol>
+
+        <h3 class="mini-head">Reading the two modes</h3>
+
+        <div class="table-scroll">
+
+            <table class="data-table">
+
+                <caption>Mode settings and how to read the output</caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Mode</th>
+                        <th scope="col">What the circuit computes</th>
+                        <th scope="col">How to read the output</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td><span class="pill pill-add">M = 0</span></td>
+
+                        <td>
+                            A + B. XOR gates pass B unchanged;
+                            first carry-in is 0.
+                        </td>
+
+                        <td>
+                            Read Cout + the 16 result bits as the full 17-bit sum.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td><span class="pill pill-sub">M = 1</span></td>
+
+                        <td>
+                            A + (NOT B) + 1. XOR gates invert B;
+                            first carry-in is 1.
+                        </td>
+
+                        <td>
+                            Cout = 1 means no borrow.
+                            Cout = 0 means borrow, so A &lt; B.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section id="circuit" class="section">
+
+    <div class="wrap">
+
+        <header class="section-head">
+
+          <p class="section-kicker">03 &mdash; Design
+
+            <h2>Circuit design</h2>
+
+            <p class="section-sub">
+                Sixteen identical stages, one carry chain, one control line.
+            </p>
+
+        </header>
+
+        <div class="designContent">
+
+            <p>
+                We built the calculator from sixteen identical one-bit full-adder blocks, each
+                made from logic gates. Every bit of A and B has its own input, labelled A0 to A15
+                and B0 to B15. Each stage's carry-out feeds the next stage's carry-in, starting at
+                bit 0, and the carry-out of bit 15 is shown as COUT. One XOR gate sits between each
+                B input and its adder, and all sixteen gates are driven by the same M line, so the
+                mode switch reaches every bit of B. Our 12 tests confirm this.
+            </p>
+          
+
+        </div>
+
+        <div class="split">
+
+            <div class="split-main">
+
+                <h3 class="mini-head">
+                    Why XOR gates make subtraction work
+                </h3>
+
+                <p>
+                    A full adder can only add, but it can add a two's complement. XOR-ing a bit with 1
+                    flips it, while XOR-ing with 0 leaves it unchanged, so one control line turns B into
+                    either B or NOT&nbsp;B. M also feeds the carry-in of bit 0, which supplies the extra
+                    1 that completes the conversion, since
+                    A&nbsp;&minus;&nbsp;B&nbsp;=&nbsp;A&nbsp;+&nbsp;(NOT&nbsp;B)&nbsp;+&nbsp;1 in 16-bit
+                    arithmetic. That is the whole trick &mdash; no separate subtractor hardware, just one
+                    XOR gate per bit and one connection from M to the first carry-in.
+                </p>
+
+            </div>
+
+            <aside class="split-aside">
+
+                <h3 class="mini-head">Wiring conventions</h3>
+
+                <ul class="bullet-list">
+
+                    <li>
+                    Bit 0 is the rightmost (least significant) bit;
+                    bit 15 is the leftmost.
+                    </li>
+
+                    <li>
+                    Result bits are labelled <code>S15 … S0</code>
+                    on the schematic.
+                    </li>
+
+                    <li>
+                    The carry chain runs from bit 0 upward to bit 15,
+                    and the final carry-out is shown as <code>COUT</code>.
+                    </li>
+
+                    <li>
+                    There is no separate Borrow output. In subtraction mode,
+                    <code>COUT = 1</code> means no borrow and
+                    <code>COUT = 0</code> means a borrow.
+                    </li>
+                </ul>
+
+            </aside>
+
+        </div>
+
+        <figure class="figure">
+
+            <img src="images/circuit.png"
+                 alt="CircuitVerse schematic of the 16-bit adder and subtractor. Two 16-bit input buses labelled A and B feed sixteen full-adder stages connected by a carry chain from bit 0 to bit 15.">
+
+            <figcaption>
+                <span class="fig-label">Figure 1.</span>
+
+                The completed 16-bit adder/subtractor in CircuitVerse, showing the A and B
+                inputs, the XOR gates controlled by M, the carry chain, the result outputs
+                S0 to S15, and COUT.
+            </figcaption>
+
+        </figure>
+
+    </div>
+
+</section>
+
+
+<section id="examples" class="section">
+
+    <div class="wrap">
+
+        <header class="section-head">
+
+            <p class="section-kicker">04 &mdash; Worked examples</p>
+
+            <h2>Two worked examples from our tests</h2>
+
+            <p class="section-sub">
+                One addition that stays inside 16 bits,
+                and one subtraction that borrows.
+            </p>
+
+        </header>
+
+        <div class="example-grid">
+
+            <!-- ADDITION -->
+
+            <article class="example-card example-add">
+
+                <header class="example-head">
+
+                    <span class="pill pill-add">M = 0</span>
+
+                    <h3>Example 1 &mdash; Addition</h3>
+
+                    <p class="example-sub">
+                        Adding 5 and 3 in a single 16-bit pass
+                    </p>
+
+                </header>
+
+                <div class="table-scroll">
+
+                    <table class="data-table compact">
+
+                        <caption class="sr-only">
+                            Addition of 5 and 3
+                        </caption>
+
+                        <tbody>
+
+                            <tr>
+                                <th scope="row">Input A</th>
+                                <td>
+                                    <code>0000 0000 0000 0101</code>
+                                    <span class="muted">(0005 hex = 5)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Input B</th>
+                                <td>
+                                    <code>0000 0000 0000 0011</code>
+                                    <span class="muted">(0003 hex = 3)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Mode</th>
+                                <td>M = 0 (addition)</td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Expected result</th>
+                                <td>
+                                    <code>0000 0000 0000 1000</code>
+                                    <span class="muted">(0008 hex)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Expected status</th>
+                                <td>Cout = 0</td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Observed result</th>
+                                <td>
+                                    <code>0000 0000 0000 1000</code>
+                                    <span class="muted">(0008 hex)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Observed status</th>
+                                <td>Cout = 0</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="meaning">
+
+                    <strong>What it means:</strong>
+
+                    The 16 result bits read as the unsigned decimal number 8,
+                    and Cout&nbsp;=&nbsp;0 says the sum fits inside 16 bits.
+
+                    The full 17-bit sum is
+                    <code>0 0000 0000 0000 1000</code>, so
+                    5&nbsp;+&nbsp;3&nbsp;=&nbsp;8 with no carry out.
+
+                </p>
+
+            </article>
+
+            <!-- SUBTRACTION -->
+
+            <article class="example-card example-sub">
+
+                <header class="example-head">
+
+                    <span class="pill pill-sub">M = 1</span>
+
+                    <h3>Example 2 &mdash; Subtraction with a borrow</h3>
+
+                    <p class="example-sub">
+                        Subtracting 5 from 3, which borrows
+                    </p>
+
+                </header>
+
+                <div class="table-scroll">
+
+                    <table class="data-table compact">
+
+                        <caption class="sr-only">
+                            Subtraction of 5 from 3
+                        </caption>
+
+                        <tbody>
+
+                            <tr>
+                                <th scope="row">Input A</th>
+                                <td>
+                                    <code>0000 0000 0000 0011</code>
+                                    <span class="muted">(0003 hex = 3)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Input B</th>
+                                <td>
+                                    <code>0000 0000 0000 0101</code>
+                                    <span class="muted">(0005 hex = 5)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Mode</th>
+                                <td>M = 1 (subtraction)</td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Expected result</th>
+                                <td>
+                                    <code>1111 1111 1111 1110</code>
+                                    <span class="muted">(FFFE hex)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Expected status</th>
+                                <td>Cout = 0 &rarr; Borrow = 1</td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Observed result</th>
+                                <td>
+                                    <code>1111 1111 1111 1110</code>
+                                    <span class="muted">(FFFE hex)</span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">Observed status</th>
+                                <td>Cout = 0 &rarr; Borrow = 1</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="meaning">
+
+                    <strong>What it means:</strong>
+
+                    The 16 result bits read as the unsigned number 65,534,
+                    and Cout&nbsp;=&nbsp;0 tells us a borrow occurred because
+                    A&nbsp;&lt;&nbsp;B.
+
+                    To recover the mathematical answer, subtract 65,536:
+                    65,534&nbsp;&minus;&nbsp;65,536&nbsp;=&nbsp;&minus;2,
+                    so 3&nbsp;&minus;&nbsp;5&nbsp;=&nbsp;&minus;2.
+
+                    The Borrow lamp (M AND NOT Cout) is on,
+                    confirming the negative result.
+
+                </p>
+
+            </article>
+
+
+        </div>
+
+        
+
+    </div>
+
+    <a class="btn btn-results"
+                   href="media/circuit-test-record.pdf"
+                   target="_blank" rel="noopener noreferrer">
+
+                    Open Test Results
+                    <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+
+                </a>
+
+</section>
+
+
+<section id="checker" class="section section-alt">
+
+    <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker">05 &mdash; Input checker</p>
+          <h2>Check your inputs before you simulate</h2>
+          <p class="section-sub">
+            This form checks what you type before you type it into the simulator.
+            Enter <strong>exactly 16 binary digits</strong> in each field, using only
+            <code>0</code> and <code>1</code>. The fields are plain text so that
+            leading zeros stay visible.
+          </p>
+        </header>
+
+        <form id="checker-form" class="card checker" novalidate>
+          <h3 class="checker-title">Check your two 16-bit values</h3>
+
+          <div class="checker-grid">
+            <div class="field">
+              <label for="input-a">Input A &mdash; 16 binary digits</label>
+              <input id="input-a"
+                     name="inputA"
+                     type="text"
+                     inputmode="numeric"
+                     autocomplete="off"
+                     spellcheck="false"
+                     placeholder="0000000000000101"
+                     aria-describedby="hint-a">
+              <span class="field-hint" id="hint-a">Example: 0000000000000101 (= 5)</span>
+            </div>
+
+            <div class="field">
+              <label for="input-b">Input B &mdash; 16 binary digits</label>
+              <input id="input-b"
+                     name="inputB"
+                     type="text"
+                     inputmode="numeric"
+                     autocomplete="off"
+                     spellcheck="false"
+                     placeholder="0000000000000011"
+                     aria-describedby="hint-b">
+              <span class="field-hint" id="hint-b">Example: 0000000000000011 (= 3)</span>
+            </div>
+
+            <div class="field">
+              <label for="operation">Operation</label>
+              <select id="operation" name="operation">
+                <option value="add" selected>Add (M = 0)</option>
+                <option value="subtract">Subtract (M = 1)</option>
+              </select>
+              <span class="field-hint">Sets the mode switch in CircuitVerse.</span>
+            </div>
+          </div>
+
+          <div class="checker-actions">
+            <button class="btn btn-primary" type="submit">
+              Check Inputs
+              <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+            <p id="checker-status" class="checker-status" role="status" aria-live="polite">
+              No check has been run yet.
+            </p>
+          </div>
+        </form>
+
+        <h3 class="mini-head">What the checker does &mdash; and does not do</h3>
+        <ul class="checker-list">
+          <li>It validates each field: exactly 16 characters, only <code>0</code> and <code>1</code>.</li>
+          <li>If a field is invalid, an alert names that field and says what to enter.</li>
+          <li>If both fields are valid, an alert repeats the values and the required mode.</li>
+          <li>It never performs the arithmetic &mdash; CircuitVerse does the calculation.</li>
+        </ul>
+      </div>
+    </section>
+
+
+<section id="group" class="section">
+
+    <div class="wrap">
+
+        <header class="section-head">
+
+            <p class="section-kicker">06 &mdash; Team</p>
+
+            <h2>Our group</h2>
+
+            <p class="section-sub">
+
+                <strong>Group identifier:</strong> Group E
+                &nbsp;&middot;&nbsp;
+
+                <strong>Course:</strong> CS1130
+                &nbsp;&middot;&nbsp;
+
+                <strong>Project:</strong> 16-Bit Adder/Subtractor Calculator
+
+            </p>
+
+        </header>
+
+        <h3 id="mini-head">Members and contributions</h3>
+
+        <div class="table-scroll">
+
+            <table class="data-table">
+
+                <caption id="wdw">Who did what</caption>
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Member</th>
+                        <th scope="col">Contribution</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Bacho, Jeremiah</td>
+
+                        <td>
+                            Build the 16-bit calculator in
+                            CircuitVerse: 16 gate-based
+                            full adders, XOR gates
+                            controlled by M, M connected
+                            to the first carry-in, and labels
+                            for A, B, M, result, and Cout.
+                            <br>
+                            <br>
+                            Set the CircuitVerse project to
+                            Public, add the link to the
+                            webpage, export the .cv file,
+                            and run the Incognito check.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Absin, Axel Emmanuel</td>
+
+                        <td>
+                            Style the webpage and prepare
+                            the circuit screenshot.
+                            
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Ragual, Lizandro</td>
+
+                        <td>
+                            Write the webpage HTML
+                            structure: headings, navigation
+                            links, a list, the circuit image,
+                            and links.
+                            <br>
+                            <br>
+                            Combine all files, create the
+                            ZIP with the correct file
+                            names, and have a teammate
+                            extract it and test the webpage.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Razon, Jb</td>
+
+                        <td>
+                            Write the JavaScript input
+                            checker (form, 16-digit binary
+                            validation, and alert
+                            messages).
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div id="final-section">
+        <h3 id="final-head">Open the live circuit</h3>
+
+        <p id="final-sub">
+            The CircuitVerse project is set to <strong>Public</strong> access,
+            so anyone can launch it without signing in.
+        </p>
+
+        <p>
+
+            <a id="final-button"
+               href="https://circuitverse.org/users/471292/projects/2133824?fbclid=IwY2xjawVnj8pleHRuA2FlbQIxMABwZG9mBWJyaWQRMUZHUXoxTGs4aEozVjFoMVJzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfAPEXG_gqh42QcJzBO33MfJvkm23bjFUCPvqkB_XljbsgpX5hUWLalSwjN1Y_aem_gQASng8ph7DbHTNUg5_6YA"
+               target="_blank" rel="noopener noreferrer">
+
+                Open in CircuitVerse
+
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+
+            </a>
+
+        </p>
+        </div>
+
+    </div>
+
+    <iframe
+    src="https://circuitverse.org/users/471292/projects/cs1130_groupe_16bit_calculator-cv-4bc8beca-1dc0-4326-b3b1-9c5f16e183fa/simulator/embed?theme=night-sky&amp;display_title=true&amp;clock_time=true&amp;fullscreen=true&amp;zoom_in_out=true"
+    id="projectPreview"
+    name="myiframe"
+    title="CircuitVerse simulator for the 16-bit adder and subtractor calculator"
+    style="border: 10px outset;"
+    width="800"
+    height="500"
+    allowfullscreen>
+    </iframe>
+
+</section>
+
+</main>
+
+<script src="script GE.js"></script>
+
+</body>
+</html>
